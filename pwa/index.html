@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Treazure Games</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<style>
+  body{font-family:Roboto,Arial,sans-serif;margin:0;height:100svh;display:flex;align-items:center;justify-content:center;background:#fff;color:#202124}
+  .box{text-align:center;padding:24px}
+  .dots{display:flex;gap:8px;justify-content:center;margin:20px 0}
+  .dot{width:14px;height:14px;border-radius:8px;animation:b 1s ease-in-out infinite}
+  .dot:nth-child(1){background:#4285F4}.dot:nth-child(2){background:#DB4437;animation-delay:.15s}
+  .dot:nth-child(3){background:#F4B400;animation-delay:.3s}.dot:nth-child(4){background:#0F9D58;animation-delay:.45s}
+  @keyframes b{0%,100%{height:14px}50%{height:38px}}
+  a{color:#01875f;font-weight:600}
+</style>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../PwaWorker.js').catch(function(){});
+</script>
+</head>
+<body>
+<div class="box">
+  <img src="../icons/icon-192.png" width="84" height="84" alt="Treazure Games">
+  <h2>Treazure Games</h2>
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <p>Opening…</p>
+  <p><a id="open" href="https://www.treazuregames.com/">Tap here if it does not open</a></p>
+</div>
+<script>
+  /* Installed-app entry point: redirect to the offer, keeping tracking params.
+     Offer is saved by the listing page in localStorage; default is Treazure. */
+  (function () {
+    var DEFAULT_OFFER = 'https://www.treazuregames.com/';
+    var offer = DEFAULT_OFFER;
+    try { offer = localStorage.getItem('offer') || DEFAULT_OFFER; } catch (e) {}
+    var qs = window.location.search.replace(/^\?/, '');
+    if (qs) offer += (offer.indexOf('?') === -1 ? '?' : '&') + qs;
+    document.getElementById('open').href = offer;
+    setTimeout(function () { window.location.replace(offer); }, 600);
+    /* Watchdog, same idea as the reference: never leave the user on a loader. */
+    setTimeout(function () { window.location.replace(offer); }, 8000);
+  })();
+</script>
+</body>
+</html>
