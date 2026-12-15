@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Treazure Games — Play Treazure Games online lottery.">
+<title>Treazure Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<script>
+  /* Capture Chrome's install prompt as early as possible (same as reference). */
+  window.deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    window.deferredPrompt = event;
+    document.dispatchEvent(new Event('install-ready'));
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('PwaWorker.js').catch(function (e) {
+      console.error('PWA Service Worker registration failed:', e);
+    });
+  }
+</script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:Roboto,Arial,Helvetica,sans-serif;color:#202124;background:#fff}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 20px 40px}
+  .head{display:flex;gap:16px;align-items:flex-start}
+  .icon{width:76px;height:76px;border-radius:16px;flex:0 0 auto}
+  h1{font-size:26px;line-height:1.2;margin:2px 0 4px;font-weight:500}
+  .dev{color:#01875f;font-size:15px}
+  .sub{color:#5f6368;font-size:13px;margin-top:3px}
+  .stats{display:flex;justify-content:space-between;text-align:center;margin:22px 0 18px}
+  .stat{flex:1}.stat+.stat{border-left:1px solid #e8eaed}
+  .stat b{display:block;font-size:15px;font-weight:600}
+  .stat span{font-size:12px;color:#5f6368}
+  .age{display:inline-block;border:1.5px solid #202124;border-radius:3px;padding:0 3px;font-size:12px;font-weight:700}
+  #install{width:100%;border:0;border-radius:24px;background:#01875f;color:#fff;
+    font-size:16px;font-weight:600;padding:13px;cursor:pointer;position:relative;overflow:hidden}
+  #install:disabled{opacity:.95}
+  #bar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
+  #installText{position:relative}
+  .avail{display:flex;gap:10px;align-items:center;color:#5f6368;font-size:14px;margin:16px 2px}
+  .shots{display:flex;gap:12px;overflow-x:auto;padding:4px 20px 8px;margin:0 -20px;scrollbar-width:none}
+  .shots::-webkit-scrollbar{display:none}
+  .shot{flex:0 0 62%;aspect-ratio:9/16;border-radius:14px;color:#fff;padding:18px;
+    display:flex;flex-direction:column;justify-content:flex-end}
+  .shot h3{margin:0 0 6px;font-size:26px;line-height:1.1}
+  .shot p{margin:0;font-size:14px;opacity:.92}
+  .s1{background:linear-gradient(160deg,#0b3d91,#1565d8 55%,#f5b301)}
+  .s2{background:linear-gradient(160deg,#3b1470,#7b2ff7 55%,#f5b301)}
+  .s3{background:linear-gradient(160deg,#f5b301,#ffcf3f);color:#0b3d91}
+  h2{font-size:19px;font-weight:500;margin:28px 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .muted{color:#5f6368;font-size:14px;line-height:1.55}
+  .card{border:1px solid #dadce0;border-radius:12px;padding:6px 16px}
+  .row{display:flex;gap:16px;align-items:center;padding:13px 0;font-size:14px;color:#3c4043}
+  .row+.row{border-top:1px solid #f1f3f4}
+  .foot{margin-top:34px;color:#5f6368;font-size:13px;line-height:2}
+  .foot b{color:#202124;font-size:14px}
+  #msg{display:none;margin-top:14px;background:#e6f4ea;color:#137333;border-radius:10px;
+    padding:12px 14px;font-size:14px;line-height:1.5}
+  #desktop{display:none;min-height:100svh;align-items:center;justify-content:center;text-align:center;padding:24px}
+  @media (min-width:768px){.wrap{display:none}#desktop{display:flex}}
+</style>
+</head>
+<body>
+
+<div id="desktop"><div>
+  <img src="icons/icon-192.png" width="84" height="84" alt="">
+  <h2 style="justify-content:center">Open this page on your phone</h2>
+  <p class="muted">The Treazure Games app listing is made for mobile.<br>Open this page on your phone to install the Treazure Games PWA.</p>
+</div></div>
+
+<main class="wrap">
+  <div class="head">
+    <img class="icon" src="icons/icon-512.png" alt="Treazure Games">
+    <div>
+      <h1>Treazure Games</h1>
+      <div class="dev">Treazure</div>
+      <div class="sub">In-app purchases</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>Bonus5</b><span>$8 ticket</span></div>
+    <div class="stat"><b>Straight6</b><span>$3 ticket</span></div>
+    <div class="stat"><b>5% off</b><span>Founder's Discount</span></div>
+    <div class="stat"><b><span class="age">18+</span></b><span>18+</span></div>
+  </div>
+
+  <button id="install"><span id="bar"></span><span id="installText">Install</span></button>
+  <div id="msg"></div>
+
+  <div class="avail"><span>▣</span><span>This app is available for all of your devices</span></div>
+
+  <div class="shots">
+    <div class="shot s1"><h3>Bonus5</h3><p>Pick 5 numbers 1–45 + 1 bonus 1–5<br>Win up to $1,500,000<br>Sunday 10pm GST</p></div>
+    <div class="shot s2"><h3>Straight6</h3><p>Pick 6 digits 0–9<br>Win up to $600,000<br>Saturday 10pm GST</p></div>
+    <div class="shot s3"><h3>5% OFF FOR LIFE</h3><p>Founder's Discount<br>One spark can change your life</p></div>
+  </div>
+
+  <h2>About this app <span>→</span></h2>
+  <p class="muted">Play Treazure Games online lottery. Treazure Games is a modern mobile
+  entertainment app designed for users who enjoy a smooth, fast, and user-friendly
+  experience on their smartphones. Play Bonus5 and Straight6, check results, and
+  manage your wallet from one place. Deposit from $5. Play responsibly. 18+ only.</p>
+  <p class="muted"><b style="color:#202124">Updated on</b><br><span id="updated"></span></p>
+
+  <h2>What's New</h2>
+  <p class="muted">Founder's Discount — 5% off for life for early players.</p>
+
+  <h2>Data safety</h2>
+  <p class="muted">Safety starts with understanding how developers collect and share your
+  data. Data privacy and security practices may vary based on your use, region, and age.
+  The developer provided this information and may update it over time.</p>
+  <div class="card">
+    <div class="row">⇪<span>This app may share these data types with third parties</span></div>
+    <div class="row">☁<span>This app may collect these data types</span></div>
+    <div class="row">🔒<span>Data is encrypted in transit</span></div>
+    <div class="row">🗑<span>You can request that data be deleted</span></div>
+  </div>
+
+  <div class="foot">
+    <b>Store</b><br>Gift cards<br>Redeem<br>Family sharing<br><br>
+    <b>Kids &amp; family</b><br>Parent Guide<br>Family sharing<br><br>
+    Terms of use&nbsp;&nbsp; Privacy&nbsp;&nbsp; Developers&nbsp;&nbsp; All prices include VAT.
+  </div>
+</main>
+
+<script>
+/* ================= CONFIG — edit these ================= */
+var CONFIG = {
+  offer: 'https://www.treazuregames.com/',   // where the installed app opens
+  facebookPixelId: '',                        // e.g. '2900655270293791' — leave '' to disable
+  progressMs: 2600                            // Install progress-bar duration
+};
+/* ======================================================= */
+
+(function () {
+  var btn = document.getElementById('install');
+  var bar = document.getElementById('bar');
+  var txt = document.getElementById('installText');
+  var msg = document.getElementById('msg');
+  document.getElementById('updated').textContent =
+    new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+
+  /* Save the offer (with ad tracking params) for the installed app /pwa redirect. */
+  var offer = CONFIG.offer;
+  var qs = window.location.search.replace(/^\?/, '');
+  if (qs) offer += (offer.indexOf('?') === -1 ? '?' : '&') + qs;
+  try { localStorage.setItem('offer', offer); } catch (e) {}
+
+  if (CONFIG.facebookPixelId) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', CONFIG.facebookPixelId); fbq('track', 'PageView');
+  }
+
+  var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (installed) { txt.textContent = 'Open'; }
+
+  function progress(done) {
+    btn.disabled = true;
+    var start = Date.now();
+    (function tick() {
+      var p = Math.min(100, Math.round((Date.now() - start) / CONFIG.progressMs * 100));
+      bar.style.width = p + '%';
+      txt.textContent = 'Installing… ' + p + '%';
+      if (p < 100) requestAnimationFrame(tick); else done();
+    })();
+  }
+
+  function showMsg(html) { msg.innerHTML = html; msg.style.display = 'block'; }
+
+  btn.addEventListener('click', function () {
+    if (installed) { window.location.href = offer; return; }
+
+    if (window.deferredPrompt) {
+      /* Real PWA install: Chrome prompt, triggered by this tap. */
+      var promptEvent = window.deferredPrompt;
+      window.deferredPrompt = null;
+      progress(function () {
+        promptEvent.prompt();
+        promptEvent.userChoice.then(function (choice) {
+          bar.style.width = '0';
+          if (choice.outcome === 'accepted') {
+            txt.textContent = 'Open';
+            installed = true;
+            showMsg('Installed. Find <b>Treazure Games</b> on your home screen, or tap Open.');
+            if (window.fbq) fbq('track', 'CompleteRegistration');
+          } else {
+            txt.textContent = 'Install';
+            showMsg('Install cancelled. Tap Install again when you are ready.');
+          }
+          btn.disabled = false;
+        });
+      });
+    } else {
+      /* iOS Safari / in-app browser / prompt not ready yet. */
+      progress(function () {
+        bar.style.width = '0';
+        txt.textContent = 'Install';
+        btn.disabled = false;
+        var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        showMsg(ios
+          ? 'Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b> to install Treazure Games.'
+          : 'Open this page in <b>Chrome</b>, then tap Install. Or tap below to play now:<br>' +
+            '<a href="' + offer + '">Open Treazure Games →</a>');
+      });
+    }
+  });
+
+  window.addEventListener('appinstalled', function () {
+    txt.textContent = 'Open'; installed = true;
+    showMsg('Installed. Find <b>Treazure Games</b> on your home screen.');
+  });
+})();
+</script>
+</body>
+</html>
