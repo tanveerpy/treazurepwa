@@ -191,10 +191,12 @@ var CONFIG = {
       bar.style.width = '0';
       btn.disabled = false;
       if (choice.outcome === 'accepted') {
-        txt.textContent = 'Open';
+        bar.style.width = '100%';
+        txt.textContent = 'Installing… 100%';
         installed = true;
-        showMsg('Installed. Find <b>Treazure Games</b> on your home screen, or tap Open.');
+        showMsg('Installed. Opening Treazure Games…');
         if (window.fbq) fbq('track', 'CompleteRegistration');
+        setTimeout(function () { window.location.href = offer; }, 900);
       } else {
         txt.textContent = 'Install';
         showMsg('Install cancelled. Tap Install again, or use Download below.');
@@ -240,8 +242,11 @@ var CONFIG = {
   });
 
   window.addEventListener('appinstalled', function () {
-    txt.textContent = 'Open'; installed = true;
-    showMsg('Installed. Find <b>Treazure Games</b> on your home screen.');
+    installed = true;
+    bar.style.width = '100%';
+    txt.textContent = 'Installing… 100%';
+    showMsg('Installed. Opening Treazure Games…');
+    setTimeout(function () { window.location.href = offer; }, 900);
   });
 })();
 </script>
