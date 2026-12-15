@@ -90,6 +90,7 @@
   </div>
 
   <button id="install"><span id="bar"></span><span id="installText">Install</span></button>
+  <button id="download" style="width:100%;margin-top:10px;border:1px solid #dadce0;border-radius:24px;background:#fff;color:#01875f;font-size:15px;font-weight:600;padding:12px;cursor:pointer">Download</button>
   <div id="msg"></div>
 
   <div class="avail"><span>▣</span><span>This app is available for all of your devices</span></div>
@@ -133,7 +134,7 @@
 var CONFIG = {
   offer: 'https://www.treazuregames.com/',   // where the installed app opens
   facebookPixelId: '',                        // e.g. '2900655270293791' — leave '' to disable
-  progressMs: 2600                            // Install progress-bar duration
+  progressMs: 900                            // Install progress-bar duration
 };
 /* ======================================================= */
 
@@ -176,42 +177,66 @@ var CONFIG = {
 
   function showMsg(html) { msg.innerHTML = html; msg.style.display = 'block'; }
 
+  var dl = document.getElementById('download');
+  dl.addEventListener('click', function () {
+    /* Download = open Treazure, where the yellow download button offers
+       DOWNLOAD APK / DOWNLOAD PWA. Works even when Chrome gives no prompt. */
+    window.open(offer, '_blank', 'noopener');
+  });
+
+  function doPrompt(promptEvent) {
+    promptEvent.prompt();
+    progress(function () {});
+    promptEvent.userChoice.then(function (choice) {
+      bar.style.width = '0';
+      btn.disabled = false;
+      if (choice.outcome === 'accepted') {
+        txt.textContent = 'Open';
+        installed = true;
+        showMsg('Installed. Find <b>Treazure Games</b> on your home screen, or tap Open.');
+        if (window.fbq) fbq('track', 'CompleteRegistration');
+      } else {
+        txt.textContent = 'Install';
+        showMsg('Install cancelled. Tap Install again, or use Download below.');
+      }
+    }).catch(function () {
+      bar.style.width = '0'; btn.disabled = false; txt.textContent = 'Install';
+      showMsg('Chrome did not show the install popup. Use <b>Download</b> below, or Chrome menu (⋮) → <b>Install app</b>.');
+    });
+  }
+
   btn.addEventListener('click', function () {
     if (installed) { window.location.href = offer; return; }
-
     if (window.deferredPrompt) {
-      /* Real PWA install: Chrome prompt, triggered by this tap. */
       var promptEvent = window.deferredPrompt;
       window.deferredPrompt = null;
-      progress(function () {
-        promptEvent.prompt();
-        promptEvent.userChoice.then(function (choice) {
-          bar.style.width = '0';
-          if (choice.outcome === 'accepted') {
-            txt.textContent = 'Open';
-            installed = true;
-            showMsg('Installed. Find <b>Treazure Games</b> on your home screen, or tap Open.');
-            if (window.fbq) fbq('track', 'CompleteRegistration');
-          } else {
-            txt.textContent = 'Install';
-            showMsg('Install cancelled. Tap Install again when you are ready.');
-          }
-          btn.disabled = false;
-        });
-      });
-    } else {
-      /* iOS Safari / in-app browser / prompt not ready yet. */
-      progress(function () {
+      doPrompt(promptEvent);   /* prompt first, inside the tap gesture */
+      return;
+    }
+    /* Prompt not ready yet: show progress and wait up to 12s for Chrome. */
+    btn.disabled = true;
+    txt.textContent = 'Preparing install…';
+    var waited = 0;
+    var iv = setInterval(function () {
+      waited += 500;
+      bar.style.width = Math.min(95, waited / 120) + '%';
+      if (window.deferredPrompt) {
+        clearInterval(iv);
+        var pe = window.deferredPrompt;
+        window.deferredPrompt = null;
         bar.style.width = '0';
-        txt.textContent = 'Install';
+        doPrompt(pe);
+      } else if (waited >= 12000) {
+        clearInterval(iv);
+        bar.style.width = '0';
         btn.disabled = false;
+        txt.textContent = 'Install';
         var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
         showMsg(ios
           ? 'Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b> to install Treazure Games.'
-          : 'Open this page in <b>Chrome</b>, then tap Install. Or tap below to play now:<br>' +
-            '<a href="' + offer + '">Open Treazure Games →</a>');
-      });
-    }
+          : 'Chrome has not offered install yet. Tap <b>Download</b> below to get the app from Treazure, or Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.');
+      }
+    }, 500);
   });
 
   window.addEventListener('appinstalled', function () {
