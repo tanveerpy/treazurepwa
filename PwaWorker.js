@@ -2,7 +2,7 @@
    Makes the listing domain installable and opens the offer on push click. */
 const CACHE = 'treazure-preland-v1';
 const SHELL = ['./', 'index.html', 'pwa/', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png'];
+  'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -38,8 +38,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Treazure Games';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || 'Play Treazure Games online lottery.',
-    icon: data.icon || 'icons/icon-192.png',
-    badge: 'icons/icon-192.png',
+    icon: data.icon || 'icon-192.png',
+    badge: 'icon-192.png',
     data: { url: data.url || 'pwa/?source=push' }
   }));
 });
